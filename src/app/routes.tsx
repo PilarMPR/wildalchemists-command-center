@@ -1,6 +1,7 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom'
 import AppShell from './AppShell'
 import ProtectedRoute from './ProtectedRoute'
+import LoginScreen from './LoginScreen'
 import NotFound from './NotFound'
 import { MODULES } from '../modules/registry'
 
@@ -9,6 +10,8 @@ const moduleRoutes = MODULES.flatMap((m) => m.routes)
 
 export const router = createBrowserRouter(
   [
+    // Public route — outside the auth gate.
+    { path: '/login', element: <LoginScreen /> },
     {
       path: '/',
       element: (

@@ -11,6 +11,14 @@ node_modules
 dist
 dist-ssr
 *.local
+.env
+.env.*
+!.env.example
+
+# Firebase Admin service-account key — NEVER commit. Used only locally by scripts/.
+service-account*.json
+*serviceaccount*.json
+firebase-debug.log
 
 # Editor directories and files
 .vscode/*

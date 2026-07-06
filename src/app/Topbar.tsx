@@ -1,6 +1,13 @@
-// Generic shell chrome. The Filter/Milestones/Settings controls are wired up in
-// later milestones (M2 settings, M6 filters); the user menu arrives with auth in M1.
+import { signOut } from 'firebase/auth'
+import { auth } from '../lib/firebase'
+import { useAuth } from '../lib/auth/useAuth'
+
+// Generic shell chrome. Filter/Milestones/Settings are wired up in later
+// milestones (M2 settings, M6 filters). The user menu reflects the signed-in user.
 export default function Topbar() {
+  const { user } = useAuth()
+  const initial = (user?.email ?? '?').charAt(0).toUpperCase()
+
   return (
     <header className="topbar">
       <div className="topbar__project">
@@ -17,9 +24,24 @@ export default function Topbar() {
         <button className="btn btn--ghost" type="button" disabled>
           Settings
         </button>
-        <div className="topbar__user" title="Sign-in arrives in M1">
-          ?
-        </div>
+        {user ? (
+          <div className="topbar__user-wrap">
+            <div className="topbar__user" title={user.email ?? ''}>
+              {initial}
+            </div>
+            <button
+              className="btn btn--ghost"
+              type="button"
+              onClick={() => auth && signOut(auth)}
+            >
+              Sign out
+            </button>
+          </div>
+        ) : (
+          <div className="topbar__user" title="Not signed in">
+            ?
+          </div>
+        )}
       </div>
     </header>
   )
