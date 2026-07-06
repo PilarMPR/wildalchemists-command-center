@@ -207,12 +207,22 @@ a {
   cursor: not-allowed;
 }
 
-/* ---- Kanban tabs -------------------------------------------------------- */
+/* ---- Kanban tabs + toolbar --------------------------------------------- */
 .kanban {
   display: flex;
   flex-direction: column;
   gap: 16px;
   height: 100%;
+}
+.kanban__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.kanban__toolbar-actions {
+  display: flex;
+  gap: 8px;
 }
 .tabs {
   display: inline-flex;
@@ -480,6 +490,183 @@ a {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+/* ---- Modal -------------------------------------------------------------- */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(16, 18, 26, 0.45);
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  z-index: 50;
+}
+.modal {
+  width: 100%;
+  max-width: 440px;
+  max-height: 88vh;
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: 0 12px 40px rgba(16, 18, 26, 0.25);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.modal--wide {
+  max-width: 640px;
+}
+.modal__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.modal__title {
+  margin: 0;
+  font-size: 17px;
+}
+.modal__close {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+}
+.modal__close:hover {
+  background: var(--surface-2);
+}
+.modal__body {
+  padding: 20px;
+  overflow: auto;
+}
+.modal__foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--border);
+}
+
+/* ---- Settings editor ---------------------------------------------------- */
+.btn--sm {
+  padding: 5px 9px;
+  font-size: 12px;
+}
+.settings-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.settings-section__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.settings-section__head h3 {
+  margin: 0;
+  font-size: 14px;
+}
+.settings-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.settings-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.settings-row input[type='color'] {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+.settings-row__label {
+  flex: 1;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+}
+.settings-row__icon {
+  padding: 7px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  background: var(--surface);
+}
+.settings-row__del {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 5px;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+}
+.settings-row__del:hover {
+  background: #fdeceb;
+  color: #c0362c;
+}
+.settings-area {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.settings-subs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-left: 40px;
+}
+.settings-sub {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  background: var(--surface-2);
+  border-radius: 999px;
+  padding: 2px 4px 2px 8px;
+}
+.settings-sub input {
+  border: none;
+  background: transparent;
+  font-size: 12px;
+  width: 84px;
+}
+.settings-sub button,
+.settings-sub__add {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+  padding: 3px 6px;
+  border-radius: 999px;
+}
+.settings-sub__add:hover {
+  background: var(--surface-2);
 }
 
 /* ---- Responsive --------------------------------------------------------- */

@@ -15,15 +15,6 @@ export default function Topbar() {
         <span className="topbar__project-sub">Wild Alchemists</span>
       </div>
       <div className="topbar__actions">
-        <button className="btn btn--ghost" type="button" disabled>
-          Filter
-        </button>
-        <button className="btn btn--ghost" type="button" disabled>
-          Milestones
-        </button>
-        <button className="btn btn--ghost" type="button" disabled>
-          Settings
-        </button>
         {user ? (
           <div className="topbar__user-wrap">
             <div className="topbar__user" title={user.email ?? ''}>
