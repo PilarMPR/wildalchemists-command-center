@@ -1,8 +1,12 @@
 import { NavLink } from 'react-router-dom'
 import { MODULES } from '../modules/registry'
+import { useAuth } from '../lib/auth/useAuth'
 
 /** "Command Center" left nav, rendered entirely from the module registry. */
 export default function Sidebar() {
+  const { role } = useAuth()
+  const modules = MODULES.filter((m) => !m.ownerOnly || role === 'owner')
+
   return (
     <aside className="sidebar">
       <div className="sidebar__brand">
@@ -10,7 +14,7 @@ export default function Sidebar() {
         <span className="sidebar__brand-text">Command Center</span>
       </div>
       <nav className="sidebar__nav">
-        {MODULES.map((m) => {
+        {modules.map((m) => {
           const Icon = m.icon
           return (
             <NavLink

@@ -20,4 +20,6 @@ export interface ModuleManifest {
   routes: RouteObject[]
   /** 'active' = real module; 'placeholder' = a "coming soon" stub. */
   status: 'active' | 'placeholder'
+  /** When true, hidden from the sidebar for non-owners (page still guards). */
+  ownerOnly?: boolean
 }

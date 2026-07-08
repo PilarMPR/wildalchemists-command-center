@@ -5,8 +5,9 @@ import { useAuth } from '../lib/auth/useAuth'
 // Generic shell chrome. Filter/Milestones/Settings are wired up in later
 // milestones (M2 settings, M6 filters). The user menu reflects the signed-in user.
 export default function Topbar() {
-  const { user } = useAuth()
-  const initial = (user?.email ?? '?').charAt(0).toUpperCase()
+  const { user, displayName } = useAuth()
+  const label = displayName ?? user?.email ?? ''
+  const initial = (label || '?').charAt(0).toUpperCase()
 
   return (
     <header className="topbar">
@@ -17,7 +18,7 @@ export default function Topbar() {
       <div className="topbar__actions">
         {user ? (
           <div className="topbar__user-wrap">
-            <div className="topbar__user" title={user.email ?? ''}>
+            <div className="topbar__user" title={label}>
               {initial}
             </div>
             <button

@@ -1,65 +1,78 @@
 rules_version = '2';
 
 // Public GitHub Pages hosting means the Firebase config is public, so ALL access
-// control lives here. Membership + role come from custom claims (set by
-// scripts/setClaims.mjs) — cheaper than a per-read document lookup and immune to
-// the rules get()/exists() per-request limits.
+// control lives here. Membership + role come from the per-user member doc
+// (`projects/<pid>/members/<uid>`) — created/managed by the owner from the Team
+// screen (or the admin scripts). A missing doc, or `disabled == true`, means no
+// access. App Check blocks calls from outside the app.
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    function member() {
-      return request.auth != null && request.auth.token.member == true;
-    }
-    function owner() {
-      return request.auth != null && request.auth.token.role == 'owner';
-    }
-
-    // Reject arbitrary/oversized card writes. `updatedBy` must be the caller
-    // (audit trail integrity). request.resource is present on create/update only.
-    function validCard() {
-      let d = request.resource.data;
-      return d.title is string && d.title.size() <= 200
-        && d.status is string
-        && d.priority is string
-        && d.urgency is string
-        && d.departments is list
-        && d.subtasks is list && d.subtasks.size() <= 200
-        && d.updatedBy == request.auth.uid;
-    }
-    function validWeek() {
-      let d = request.resource.data;
-      return d.label is string && d.label.size() <= 80;
-    }
-
     match /projects/{pid} {
-      allow read: if member();
-      allow write: if owner();               // project doc (incl. activeWeekId) — owner only
 
-      // Membership & structural config — owner only (blocks role escalation / config clobber).
+      // The caller's member doc for THIS project. get()/exists() results are
+      // cached per-request, so repeated calls in one rule eval cost one read.
+      function memberRef() {
+        return /databases/$(database)/documents/projects/$(pid)/members/$(request.auth.uid);
+      }
+      // Use .get(field, default) — reading a MISSING field errors out and denies
+      // (docs seeded before the `disabled` field existed have no such key).
+      function isMember() {
+        return request.auth != null
+          && exists(memberRef())
+          && get(memberRef()).data.get('disabled', false) != true;
+      }
+      function isOwner() {
+        return isMember() && get(memberRef()).data.get('role', '') == 'owner';
+      }
+
+      // Reject arbitrary/oversized card writes. `updatedBy` must be the caller
+      // (audit trail integrity). request.resource is present on create/update only.
+      function validCard() {
+        let d = request.resource.data;
+        return d.title is string && d.title.size() <= 200
+          && d.status is string
+          && d.priority is string
+          && d.urgency is string
+          && d.departments is list
+          && d.subtasks is list && d.subtasks.size() <= 200
+          && d.updatedBy == request.auth.uid;
+      }
+      function validWeek() {
+        let d = request.resource.data;
+        return d.label is string && d.label.size() <= 80;
+      }
+
+      allow read: if isMember();
+      allow write: if isOwner();               // project doc (incl. activeWeekId) — owner only
+
+      // Membership & role. A signed-in user may always read THEIR OWN member doc
+      // (so the app can tell "not a member" from "revoked"); members can read the
+      // roster. Only the owner writes — blocks self-promotion / roster clobber.
       match /members/{uid} {
-        allow read: if member();
-        allow write: if owner();
+        allow read: if request.auth != null && (request.auth.uid == uid || isMember());
+        allow write: if isOwner();
       }
       match /settings/{doc} {
-        allow read: if member();
-        allow write: if owner();
+        allow read: if isMember();
+        allow write: if isOwner();
       }
 
       // Transactional Card-ID counter — any member increments it.
       match /counters/{doc} {
-        allow read, write: if member();
+        allow read, write: if isMember();
       }
 
       // Cards & sprint weeks — any member (editor or owner), with validation.
       match /cards/{cardId} {
-        allow read: if member();
-        allow create, update: if member() && validCard();
-        allow delete: if member();
+        allow read: if isMember();
+        allow create, update: if isMember() && validCard();
+        allow delete: if isMember();
       }
       match /sprints/{weekId} {
-        allow read: if member();
-        allow create, update: if member() && validWeek();
-        allow delete: if owner();
+        allow read: if isMember();
+        allow create, update: if isMember() && validWeek();
+        allow delete: if isOwner();
       }
     }
   }

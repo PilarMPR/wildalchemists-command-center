@@ -1,8 +1,9 @@
 import { collection, doc } from 'firebase/firestore'
 import { requireDb } from '../../../lib/firebase'
+import { PROJECT_ID } from '../../../lib/project'
 
-// Single-project for now (the data model supports many; a switcher comes later).
-export const PROJECT_ID = 'hotPotato'
+// Re-exported for existing kanban imports; the source of truth is lib/project.
+export { PROJECT_ID }
 
 export const projectDoc = () => doc(requireDb(), 'projects', PROJECT_ID)
 export const settingsDoc = () =>

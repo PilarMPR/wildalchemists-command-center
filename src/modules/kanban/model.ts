@@ -120,4 +120,9 @@ export interface Member {
   email: string
   role: 'owner' | 'editor'
   color: string
+  /** Login name for code-based teammates (absent for the Google owner). */
+  handle?: string
+  /** When true, access is revoked (kept over deletion so it can be restored). */
+  disabled?: boolean
+  createdAt?: Timestamp | null
 }
