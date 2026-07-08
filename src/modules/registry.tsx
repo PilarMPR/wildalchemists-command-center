@@ -4,7 +4,6 @@ import {
   Factory,
   Bug,
   Wallet,
-  Users,
   Calendar,
   Megaphone,
   Rocket,
@@ -15,6 +14,7 @@ import {
 import type { ModuleManifest } from './types'
 import PlaceholderPage from './_placeholder/PlaceholderPage'
 import kanban from './kanban/manifest'
+import team from './team/manifest'
 
 /** Build a "coming soon" module entry from just id/label/icon. */
 function placeholder(
@@ -44,7 +44,7 @@ export const MODULES: ModuleManifest[] = [
   placeholder('production', 'Production', Factory),
   placeholder('bugs', 'Bugs', Bug),
   placeholder('budget', 'Budget', Wallet),
-  placeholder('team', 'Team', Users),
+  team,
   placeholder('calendar', 'Calendar', Calendar),
   placeholder('marketing', 'Marketing', Megaphone),
   placeholder('launch', 'Launch', Rocket),
