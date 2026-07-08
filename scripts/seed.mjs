@@ -1,10 +1,11 @@
 // One-time bootstrap for the Hot Potato project. Creates the project doc, the
-// owner member, and the Card-ID counter, and grants the owner claim.
+// owner member doc, and the Card-ID counter. Membership is DOC-based: the owner
+// member doc IS what grants access (no custom claims).
 //
 //   node scripts/seed.mjs <ownerEmail>
 //
-// The owner account must already exist in Firebase Auth (create it in the console
-// first). Requires a service-account key (see scripts/README.md).
+// The owner signs in with Google — sign in once first (you'll see "not
+// authorized"; that just creates your Auth record). Requires a service-account key.
 import { readFileSync } from 'node:fs'
 import { initializeApp, cert } from 'firebase-admin/app'
 import { getAuth } from 'firebase-admin/auth'
@@ -20,7 +21,6 @@ const keyPath = process.env.GOOGLE_APPLICATION_CREDENTIALS || './service-account
 initializeApp({ credential: cert(JSON.parse(readFileSync(keyPath, 'utf8'))) })
 
 const owner = await getAuth().getUserByEmail(ownerEmail)
-await getAuth().setCustomUserClaims(owner.uid, { member: true, role: 'owner' })
 
 const db = getFirestore()
 const pid = 'hotPotato'
@@ -35,10 +35,12 @@ await db.doc(`projects/${pid}/members/${owner.uid}`).set(
     email: ownerEmail,
     role: 'owner',
     color: '#6d5cff',
+    disabled: false,
+    createdAt: FieldValue.serverTimestamp(),
   },
   { merge: true },
 )
 await db.doc(`projects/${pid}/counters/cards`).set({ seq: 0 }, { merge: true })
 
 console.log(`✓ Seeded projects/${pid} with owner ${ownerEmail} (uid ${owner.uid}).`)
-console.log('  Settings defaults (statuses/priorities/urgencies/areas) are seeded in M2.')
+console.log('  Access is live immediately (doc-based membership — no claim refresh needed).')

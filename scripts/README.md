@@ -4,6 +4,10 @@ One-time / occasional maintenance scripts that use the **Firebase Admin SDK**. T
 run **locally on your machine**, never in the browser or CI, and bypass Firestore
 rules — so they need a service-account key.
 
+Membership is **doc-based**: access = a non-disabled `projects/hotPotato/members/<uid>`
+doc. Day-to-day teammate management (create / role / revoke) happens in the app's
+**Team** screen; these scripts are for the one-time seed and for resets.
+
 ## 1. Get a service-account key
 
 Firebase Console → ⚙ **Project settings** → **Service accounts** →
@@ -11,11 +15,13 @@ Firebase Console → ⚙ **Project settings** → **Service accounts** →
 the repo root. **It is gitignored — never commit it.** (Or point
 `GOOGLE_APPLICATION_CREDENTIALS` at it.)
 
-> Sign-in is **Google**. A person's Firebase Auth account is created automatically
-> the first time they sign in — so they must sign in once (they'll see an
-> "not authorized" screen) before you can grant them access by email.
+## 2. Enable Email/Password sign-in (once)
 
-## 2. Seed the project (once)
+Firebase Console → **Authentication** → **Sign-in method** → enable both
+**Google** (owner) and **Email/Password** (teammate name + code). Without
+Email/Password, creating teammates fails with `auth/operation-not-allowed`.
+
+## 3. Seed the project (once)
 
 Sign in once with your Google account at the app (you'll see "not authorized" —
 that's expected; it just creates your Auth record), then:
@@ -24,20 +30,37 @@ that's expected; it just creates your Auth record), then:
 node scripts/seed.mjs you@wildalchemists.com
 ```
 
-Creates `projects/hotPotato`, the owner `members/` doc, the Card-ID counter, and
-grants the owner the `{ member: true, role: 'owner' }` claim. Sign out and back in
-to pick up the claim.
+Creates `projects/hotPotato`, the owner `members/` doc (which grants owner access
+immediately — no claim refresh), and the Card-ID counter.
 
-## 3. Grant a teammate access
+## 4. Add another Google/owner account (optional)
 
-Have them sign in once with Google, then:
+Teammates are created in the Team screen. To grant an **owner** who signs in with
+Google (have them sign in once first):
 
 ```bash
-node scripts/setClaims.mjs marco@wildalchemists.com editor
+node scripts/setMember.mjs marco@wildalchemists.com owner
 ```
 
-Roles: `owner` (can edit members/settings/project) or `editor` (cards & sprints).
-The user must **sign out and back in** for the claim to take effect.
+Roles: `owner` (members/settings/project) or `editor` (cards & sprints). Access is
+live immediately.
+
+## 5. Reset a teammate's code
+
+Teammates sign in with a name + code. A code reset can't run in the browser, so:
+
+```bash
+node scripts/setPassword.mjs alice <new-code>     # or pass the full email
+```
+
+## 6. Hard-delete a teammate / clean up an orphan
+
+In-app **Revoke** just disables the member doc. To fully remove the Auth account
+too — or to clean up an orphan (account created but member doc write failed):
+
+```bash
+node scripts/deleteUser.mjs alice          # removes Auth account + member doc
+```
 
 ## Deploy security rules
 
